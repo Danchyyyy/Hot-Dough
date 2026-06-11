@@ -1,0 +1,1187 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Hot Dough! - Pedido</title>
+  <link rel="preconnect" href="[fonts.googleapis.com](https://fonts.googleapis.com)">
+  <link rel="preconnect" href="[fonts.gstatic.com](https://fonts.gstatic.com)" crossorigin>
+  <link href="[fonts.googleapis.com](https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Open+Sans:wght@400;600;700&display=swap)" rel="stylesheet">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    :root {
+      --red: #c41e3a;
+      --dark-red: #8b0000;
+      --green: #1a4d2e;
+      --cream: #fdf6e3;
+      --cream-dark: #f5e6c8;
+      --text-dark: #2d2d2d;
+      --border-radius: 20px;
+    }
+
+    body {
+      font-family: 'Open Sans', sans-serif;
+      background: 
+        repeating-linear-gradient(
+          0deg,
+          var(--red) 0px,
+          var(--red) 20px,
+          var(--cream) 20px,
+          var(--cream) 40px
+        ),
+        repeating-linear-gradient(
+          90deg,
+          var(--red) 0px,
+          var(--red) 20px,
+          var(--cream) 20px,
+          var(--cream) 40px
+        );
+      background-size: 40px 40px;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 20px;
+    }
+
+    .app-container {
+      background: var(--cream);
+      border: 4px solid var(--red);
+      border-radius: var(--border-radius);
+      width: 100%;
+      max-width: 420px;
+      min-height: 700px;
+      position: relative;
+      overflow: hidden;
+      box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+    }
+
+    .screen {
+      display: none;
+      flex-direction: column;
+      padding: 20px;
+      min-height: 700px;
+      animation: fadeIn 0.3s ease;
+    }
+
+    .screen.active {
+      display: flex;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateX(20px); }
+      to { opacity: 1; transform: translateX(0); }
+    }
+
+    /* Header */
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 20px;
+    }
+
+    .back-btn {
+      background: none;
+      border: none;
+      font-size: 24px;
+      cursor: pointer;
+      color: var(--text-dark);
+      padding: 5px;
+    }
+
+    .back-btn:hover {
+      color: var(--green);
+    }
+
+    .logo {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 28px;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .logo .hot {
+      color: var(--green);
+    }
+
+    .logo .dough {
+      background: var(--red);
+      color: white;
+      padding: 2px 8px;
+      border-radius: 8px;
+      font-size: 20px;
+    }
+
+    .cart-btn {
+      background: none;
+      border: none;
+      font-size: 24px;
+      cursor: pointer;
+      position: relative;
+    }
+
+    .cart-count {
+      position: absolute;
+      top: -8px;
+      right: -8px;
+      background: var(--red);
+      color: white;
+      font-size: 12px;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: bold;
+    }
+
+    /* Titles */
+    .screen-title {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 32px;
+      color: var(--green);
+      text-align: center;
+      margin-bottom: 20px;
+    }
+
+    .screen-title.red {
+      color: var(--red);
+    }
+
+    .screen-subtitle {
+      text-align: center;
+      color: #666;
+      margin-bottom: 20px;
+      font-size: 14px;
+    }
+
+    /* Product Cards */
+    .product-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 15px;
+      margin-bottom: 20px;
+    }
+
+    .product-card {
+      background: white;
+      border: 2px solid #e0e0e0;
+      border-radius: 15px;
+      padding: 15px;
+      cursor: pointer;
+      transition: all 0.2s;
+      text-align: center;
+    }
+
+    .product-card:hover {
+      border-color: var(--green);
+      transform: translateY(-2px);
+    }
+
+    .product-card.selected {
+      border-color: var(--green);
+      border-width: 3px;
+      background: #f0f7f0;
+    }
+
+    .product-card.full-width {
+      grid-column: 1 / -1;
+    }
+
+    .product-emoji {
+      font-size: 50px;
+      margin-bottom: 10px;
+    }
+
+    .product-label {
+      font-size: 11px;
+      color: var(--red);
+      font-weight: 700;
+      text-transform: uppercase;
+    }
+
+    .product-name {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 22px;
+      color: var(--green);
+      margin: 5px 0;
+    }
+
+    .product-price {
+      font-weight: 700;
+      color: var(--text-dark);
+    }
+
+    .product-price.offer {
+      color: var(--red);
+    }
+
+    .product-price .old-price {
+      text-decoration: line-through;
+      color: #999;
+      font-size: 14px;
+      margin-right: 5px;
+    }
+
+    /* Addon Section */
+    .addon-section {
+      background: white;
+      border-radius: 15px;
+      padding: 15px;
+      margin-bottom: 15px;
+    }
+
+    .addon-title {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 18px;
+      color: var(--red);
+      margin-bottom: 5px;
+    }
+
+    .addon-description {
+      font-size: 12px;
+      color: #666;
+      margin-bottom: 10px;
+    }
+
+    .addon-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 0;
+      border-bottom: 1px solid #eee;
+    }
+
+    .addon-item:last-child {
+      border-bottom: none;
+    }
+
+    .addon-item label {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      cursor: pointer;
+      flex: 1;
+    }
+
+    .addon-item input[type="checkbox"] {
+      width: 22px;
+      height: 22px;
+      accent-color: var(--green);
+    }
+
+    .addon-price {
+      font-weight: 600;
+      color: var(--green);
+    }
+
+    /* Drink Categories */
+    .drink-category {
+      background: white;
+      border-radius: 15px;
+      padding: 15px;
+      margin-bottom: 15px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .drink-category:hover {
+      background: #f5f5f5;
+    }
+
+    .drink-category.selected {
+      border: 2px solid var(--green);
+    }
+
+    .drink-info {
+      display: flex;
+      align-items: center;
+      gap: 15px;
+    }
+
+    .drink-emojis {
+      font-size: 30px;
+    }
+
+    .drink-name {
+      font-weight: 700;
+      text-transform: uppercase;
+      font-size: 14px;
+    }
+
+    .drink-price {
+      color: #666;
+      font-size: 13px;
+    }
+
+    /* Upsell Card */
+    .upsell-card {
+      background: white;
+      border-radius: 20px;
+      padding: 30px;
+      text-align: center;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .upsell-emoji {
+      font-size: 100px;
+      margin-bottom: 20px;
+    }
+
+    .upsell-price {
+      margin: 20px 0;
+    }
+
+    .upsell-savings {
+      color: var(--green);
+      font-weight: 600;
+      font-size: 14px;
+    }
+
+    /* Order Summary */
+    .order-list {
+      background: white;
+      border-radius: 15px;
+      padding: 15px;
+      margin-bottom: 20px;
+    }
+
+    .order-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 12px 0;
+      border-bottom: 1px solid #eee;
+    }
+
+    .order-item:last-child {
+      border-bottom: none;
+    }
+
+    .order-item-info {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .order-item-emoji {
+      font-size: 30px;
+    }
+
+    .order-item-name {
+      font-weight: 600;
+    }
+
+    .order-item-detail {
+      font-size: 12px;
+      color: #666;
+    }
+
+    .order-item-price {
+      font-weight: 700;
+    }
+
+    .order-total {
+      display: flex;
+      justify-content: space-between;
+      padding: 20px;
+      background: white;
+      border-radius: 15px;
+      margin-bottom: 20px;
+    }
+
+    .order-total-label {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 24px;
+      color: var(--green);
+    }
+
+    .order-total-price {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 28px;
+      color: var(--red);
+    }
+
+    /* Payment Methods */
+    .payment-method {
+      background: white;
+      border: 2px solid #e0e0e0;
+      border-radius: 12px;
+      padding: 18px;
+      margin-bottom: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .payment-method:hover {
+      border-color: var(--green);
+    }
+
+    .payment-method.selected {
+      border-color: var(--green);
+      background: #f0f7f0;
+    }
+
+    .payment-info {
+      display: flex;
+      align-items: center;
+      gap: 15px;
+    }
+
+    .payment-icon {
+      font-size: 24px;
+      width: 40px;
+    }
+
+    .payment-name {
+      font-weight: 700;
+    }
+
+    .secure-badge {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      justify-content: center;
+      color: #666;
+      font-size: 13px;
+      margin-top: 20px;
+    }
+
+    /* Name Input */
+    .name-input-container {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    .name-input {
+      width: 100%;
+      padding: 18px;
+      font-size: 16px;
+      border: 2px solid #e0e0e0;
+      border-radius: 12px;
+      font-family: 'Open Sans', sans-serif;
+      transition: border-color 0.2s;
+    }
+
+    .name-input:focus {
+      outline: none;
+      border-color: var(--green);
+    }
+
+    /* Confirmation Screens */
+    .confirmation-content {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      padding: 40px 20px;
+    }
+
+    .confirmation-icon {
+      font-size: 80px;
+      margin-bottom: 20px;
+    }
+
+    .confirmation-icon.checkmark {
+      width: 100px;
+      height: 100px;
+      background: var(--green);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: white;
+      font-size: 50px;
+      margin-bottom: 30px;
+    }
+
+    .confirmation-message {
+      color: #666;
+      line-height: 1.6;
+      margin-bottom: 30px;
+    }
+
+    .bag-emoji {
+      font-size: 120px;
+    }
+
+    /* Buttons */
+    .btn-primary {
+      background: var(--green);
+      color: white;
+      border: none;
+      padding: 18px 30px;
+      font-size: 16px;
+      font-weight: 700;
+      border-radius: 12px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      width: 100%;
+      margin-top: auto;
+      transition: background 0.2s;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+
+    .btn-primary:hover {
+      background: #143d24;
+    }
+
+    .btn-primary:disabled {
+      background: #ccc;
+      cursor: not-allowed;
+    }
+
+    .btn-skip {
+      background: transparent;
+      color: #666;
+      border: 2px solid #ddd;
+      padding: 12px;
+      font-size: 14px;
+      border-radius: 12px;
+      cursor: pointer;
+      margin-bottom: 10px;
+      width: 100%;
+    }
+
+    .btn-skip:hover {
+      border-color: #999;
+    }
+
+    /* Progress indicator */
+    .progress-bar {
+      display: flex;
+      justify-content: center;
+      gap: 8px;
+      padding: 15px;
+      background: rgba(255,255,255,0.9);
+    }
+
+    .progress-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: #ddd;
+    }
+
+    .progress-dot.active {
+      background: var(--green);
+    }
+
+    .progress-dot.completed {
+      background: var(--green);
+    }
+
+    /* Selected product display */
+    .selected-product {
+      background: white;
+      border-radius: 15px;
+      padding: 20px;
+      text-align: center;
+      margin-bottom: 20px;
+    }
+
+    .selected-product .product-emoji {
+      font-size: 80px;
+    }
+
+    /* Spacer */
+    .spacer {
+      flex: 1;
+    }
+
+    /* Responsive */
+    @media (max-width: 480px) {
+      .app-container {
+        border-radius: 0;
+        border-left: none;
+        border-right: none;
+        min-height: 100vh;
+      }
+      
+      body {
+        padding: 0;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-container">
+    <!-- Progress Bar -->
+    <div class="progress-bar">
+      <div class="progress-dot active" data-step="1"></div>
+      <div class="progress-dot" data-step="2"></div>
+      <div class="progress-dot" data-step="3"></div>
+      <div class="progress-dot" data-step="4"></div>
+      <div class="progress-dot" data-step="5"></div>
+      <div class="progress-dot" data-step="6"></div>
+      <div class="progress-dot" data-step="7"></div>
+      <div class="progress-dot" data-step="8"></div>
+      <div class="progress-dot" data-step="9"></div>
+    </div>
+
+    <!-- Screen 1: Choose Your Main -->
+    <div class="screen active" data-screen="1">
+      <div class="header">
+        <div style="width: 34px;"></div>
+        <div class="logo">
+          <span class="hot">HOT</span>
+          <span class="dough">DOUGH!</span>
+        </div>
+        <button class="cart-btn">🛒</button>
+      </div>
+
+      <h1 class="screen-title">Choose Your Main</h1>
+
+      <div class="product-grid">
+        <div class="product-card" data-product="classic" data-price="11.99">
+          <div class="product-emoji">🌭</div>
+          <div class="product-label">Hot Dough</div>
+          <div class="product-name">Classic</div>
+          <div class="product-price">11,99 €</div>
+        </div>
+        <div class="product-card" data-product="veggie" data-price="12.99">
+          <div class="product-emoji">🥬</div>
+          <div class="product-label">Hot Dough</div>
+          <div class="product-name">Veggie</div>
+          <div class="product-price">12,99 €</div>
+        </div>
+        <div class="product-card" data-product="fries" data-price="7.49">
+          <div class="product-emoji">🍟</div>
+          <div class="product-name">Fries</div>
+          <div class="product-price">7,49 €</div>
+        </div>
+        <div class="product-card" data-product="chocolate" data-price="7.99">
+          <div class="product-emoji">🍫</div>
+          <div class="product-name">Chocolate Sticks</div>
+          <div class="product-price">7,99 €</div>
+        </div>
+      </div>
+
+      <div class="spacer"></div>
+
+      <button class="btn-primary" id="btn-step1" disabled>
+        Continue <span>→</span>
+      </button>
+    </div>
+
+    <!-- Screen 2: Customize Your Frankfurt -->
+    <div class="screen" data-screen="2">
+      <div class="header">
+        <button class="back-btn" onclick="goToScreen(1)">←</button>
+        <div class="logo">
+          <span class="hot">HOT</span>
+          <span class="dough">DOUGH!</span>
+        </div>
+        <button class="cart-btn">🛒</button>
+      </div>
+
+      <div class="selected-product">
+        <div class="product-emoji">🌭</div>
+        <div class="product-label">Hot Dough</div>
+        <div class="product-name" id="selected-main-name">Classic</div>
+        <div class="product-price" id="selected-main-price">11,99 €</div>
+      </div>
+
+      <div class="addon-section">
+        <div class="addon-title">Add Fries?</div>
+        <div class="addon-description">Triple-cooked fries with our special seasoning.</div>
+        <div class="addon-item">
+          <label>
+            <input type="checkbox" id="addon-fries" data-price="7.49">
+            <span>🍟 Fries</span>
+          </label>
+          <span class="addon-price">+ 7,49 €</span>
+        </div>
+      </div>
+
+      <div class="addon-section">
+        <div class="addon-title">Add Toppings?</div>
+        <div class="addon-description">Choose up to 3</div>
+        <div class="addon-item">
+          <label>
+            <input type="checkbox" class="topping" data-price="1.20">
+            <span>🧀 Mozzarella</span>
+          </label>
+          <span class="addon-price">1,20 €</span>
+        </div>
+        <div class="addon-item">
+          <label>
+            <input type="checkbox" class="topping" data-price="1.20">
+            <span>🧅 Crispy Onions</span>
+          </label>
+          <span class="addon-price">1,20 €</span>
+        </div>
+        <div class="addon-item">
+          <label>
+            <input type="checkbox" class="topping" data-price="1.20">
+            <span>🥒 Pickles</span>
+          </label>
+          <span class="addon-price">1,20 €</span>
+        </div>
+      </div>
+
+      <div class="spacer"></div>
+
+      <button class="btn-primary" onclick="goToScreen(3)">
+        Continue <span>→</span>
+      </button>
+    </div>
+
+    <!-- Screen 3: Choose Your Drink -->
+    <div class="screen" data-screen="3">
+      <div class="header">
+        <button class="back-btn" onclick="goToScreen(2)">←</button>
+        <div class="logo">
+          <span class="hot">HOT</span>
+          <span class="dough">DOUGH!</span>
+        </div>
+        <button class="cart-btn">🛒</button>
+      </div>
+
+      <h1 class="screen-title">Choose Your Drink</h1>
+
+      <div class="drink-category" data-drink="softdrink" data-price="3.50">
+        <div class="drink-info">
+          <div class="drink-emojis">🥤🥤🥤</div>
+          <div>
+            <div class="drink-name">Soft Drinks</div>
+            <div class="drink-price">From 2,70 €</div>
+          </div>
+        </div>
+        <span>›</span>
+      </div>
+
+      <div class="drink-category" data-drink="juice" data-price="4.90">
+        <div class="drink-info">
+          <div class="drink-emojis">🍊🧃</div>
+          <div>
+            <div class="drink-name">Juices</div>
+            <div class="drink-price">4,90 €</div>
+          </div>
+        </div>
+        <span>›</span>
+      </div>
+
+      <div class="drink-category" data-drink="coffee" data-price="2.70">
+        <div class="drink-info">
+          <div class="drink-emojis">☕</div>
+          <div>
+            <div class="drink-name">Coffees</div>
+            <div class="drink-price">From 2,70 €</div>
+          </div>
+        </div>
+        <span>›</span>
+      </div>
+
+      <div class="spacer"></div>
+
+      <button class="btn-skip" onclick="goToScreen(4)">Skip drink</button>
+      <button class="btn-primary" id="btn-step3" disabled onclick="goToScreen(4)">
+        Continue <span>→</span>
+      </button>
+    </div>
+
+    <!-- Screen 4: Add Chocolate Sticks -->
+    <div class="screen" data-screen="4">
+      <div class="header">
+        <button class="back-btn" onclick="goToScreen(3)">←</button>
+        <div class="logo">
+          <span class="hot">HOT</span>
+          <span class="dough">DOUGH!</span>
+        </div>
+        <button class="cart-btn">🛒</button>
+      </div>
+
+      <h1 class="screen-title red">Add Chocolate Sticks?</h1>
+      <p class="screen-subtitle">Crispy sticks with melted chocolate.</p>
+
+      <div class="upsell-card">
+        <div class="upsell-emoji">🍫🍫🍫</div>
+        <div class="upsell-price">
+          <span class="product-price offer">
+            <span class="old-price">7,99 €</span>
+            6,99 €
+          </span>
+        </div>
+        <div class="upsell-savings">You save 1,00 €!</div>
+        
+        <div style="margin-top: 20px;">
+          <label style="display: flex; align-items: center; gap: 10px; cursor: pointer;">
+            <input type="checkbox" id="upsell-chocolate" data-price="6.99" style="width: 24px; height: 24px; accent-color: var(--green);">
+            <span style="font-weight: 600;">Add to order</span>
+          </label>
+        </div>
+      </div>
+
+      <div class="spacer"></div>
+
+      <button class="btn-primary" onclick="goToScreen(5)">
+        Continue <span>→</span>
+      </button>
+    </div>
+
+    <!-- Screen 5: Review Your Order -->
+    <div class="screen" data-screen="5">
+      <div class="header">
+        <button class="back-btn" onclick="goToScreen(4)">←</button>
+        <div class="logo">
+          <span class="hot">HOT</span>
+          <span class="dough">DOUGH!</span>
+        </div>
+        <button class="cart-btn">🛒</button>
+      </div>
+
+      <h1 class="screen-title red">Your Order</h1>
+
+      <div class="order-list" id="order-summary">
+        <!-- Populated by JS -->
+      </div>
+
+      <div class="order-total">
+        <span class="order-total-label">TOTAL</span>
+        <span class="order-total-price" id="order-total">0,00 €</span>
+      </div>
+
+      <div class="spacer"></div>
+
+      <button class="btn-primary" onclick="goToScreen(6)">
+        Continue to Payment <span>→</span>
+      </button>
+    </div>
+
+    <!-- Screen 6: Payment -->
+    <div class="screen" data-screen="6">
+      <div class="header">
+        <button class="back-btn" onclick="goToScreen(5)">←</button>
+        <div class="logo">
+          <span class="hot">HOT</span>
+          <span class="dough">DOUGH!</span>
+        </div>
+        <button class="cart-btn">🛒</button>
+      </div>
+
+      <h1 class="screen-title red">Payment</h1>
+      <p class="screen-subtitle">Choose your payment method</p>
+
+      <div class="payment-method" data-payment="card">
+        <div class="payment-info">
+          <span class="payment-icon">💳</span>
+          <span class="payment-name">CARD</span>
+        </div>
+        <span>›</span>
+      </div>
+
+      <div class="payment-method" data-payment="apple">
+        <div class="payment-info">
+          <span class="payment-icon">🍎</span>
+          <span class="payment-name">APPLE PAY</span>
+        </div>
+        <span>›</span>
+      </div>
+
+      <div class="payment-method" data-payment="google">
+        <div class="payment-info">
+          <span class="payment-icon">🔵</span>
+          <span class="payment-name">GOOGLE PAY</span>
+        </div>
+        <span>›</span>
+      </div>
+
+      <div class="secure-badge">
+        🔒 Secure payment
+      </div>
+
+      <div class="spacer"></div>
+
+      <button class="btn-primary" id="btn-step6" disabled onclick="goToScreen(7)">
+        Continue <span>→</span>
+      </button>
+    </div>
+
+    <!-- Screen 7: Your Name -->
+    <div class="screen" data-screen="7">
+      <div class="header">
+        <button class="back-btn" onclick="goToScreen(6)">←</button>
+        <div class="logo">
+          <span class="hot">HOT</span>
+          <span class="dough">DOUGH!</span>
+        </div>
+        <button class="cart-btn">🛒</button>
+      </div>
+
+      <h1 class="screen-title green">Your Name</h1>
+      <p class="screen-subtitle">Enter your name so we can call you.</p>
+
+      <div class="name-input-container">
+        <input type="text" class="name-input" id="customer-name" placeholder="Your name">
+      </div>
+
+      <div class="spacer"></div>
+
+      <button class="btn-primary" id="btn-step7" disabled onclick="confirmOrder()">
+        Confirm Order <span>→</span>
+      </button>
+    </div>
+
+    <!-- Screen 8: Order Confirmed -->
+    <div class="screen" data-screen="8">
+      <div class="confirmation-content">
+        <div class="confirmation-icon checkmark">✓</div>
+        <h1 class="screen-title red">Thank You!</h1>
+        <p class="confirmation-message">
+          Your order has been received.<br><br>
+          We'll call you when it's ready.
+        </p>
+        <div class="bag-emoji">🛍️</div>
+      </div>
+    </div>
+
+    <!-- Screen 9: Ready to Pick Up -->
+    <div class="screen" data-screen="9">
+      <div class="confirmation-content">
+        <div class="confirmation-icon">🔔</div>
+        <h1 class="screen-title red"><span id="display-name">ALEX</span>,<br>YOUR ORDER IS READY!</h1>
+        <p class="confirmation-message">
+          Please pick it up at the counter.
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // State
+    let order = {
+      main: null,
+      mainPrice: 0,
+      fries: false,
+      toppings: [],
+      drink: null,
+      drinkPrice: 0,
+      chocolate: false,
+      payment: null,
+      name: ''
+    };
+
+    // Screen navigation
+    function goToScreen(num) {
+      document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+      document.querySelector(`[data-screen="${num}"]`).classList.add('active');
+      
+      // Update progress
+      document.querySelectorAll('.progress-dot').forEach(dot => {
+        const step = parseInt(dot.dataset.step);
+        dot.classList.remove('active', 'completed');
+        if (step < num) dot.classList.add('completed');
+        if (step === num) dot.classList.add('active');
+      });
+
+      // Update order summary when reaching screen 5
+      if (num === 5) updateOrderSummary();
+    }
+
+    // Screen 1: Main selection
+    document.querySelectorAll('[data-screen="1"] .product-card').forEach(card => {
+      card.addEventListener('click', () => {
+        document.querySelectorAll('[data-screen="1"] .product-card').forEach(c => c.classList.remove('selected'));
+        card.classList.add('selected');
+        order.main = card.dataset.product;
+        order.mainPrice = parseFloat(card.dataset.price);
+        document.getElementById('btn-step1').disabled = false;
+        
+        // Update screen 2 display
+        document.getElementById('selected-main-name').textContent = 
+          card.querySelector('.product-name').textContent;
+        document.getElementById('selected-main-price').textContent = 
+          card.querySelector('.product-price').textContent;
+      });
+    });
+
+    document.getElementById('btn-step1').addEventListener('click', () => {
+      if (order.main) goToScreen(2);
+    });
+
+    // Screen 2: Addons
+    document.getElementById('addon-fries').addEventListener('change', (e) => {
+      order.fries = e.target.checked;
+    });
+
+    document.querySelectorAll('.topping').forEach(topping => {
+      topping.addEventListener('change', () => {
+        const checked = document.querySelectorAll('.topping:checked');
+        if (checked.length > 3) {
+          topping.checked = false;
+          return;
+        }
+        order.toppings = Array.from(checked).map(t => ({
+          name: t.parentElement.textContent.trim(),
+          price: parseFloat(t.dataset.price)
+        }));
+      });
+    });
+
+    // Screen 3: Drinks
+    document.querySelectorAll('.drink-category').forEach(cat => {
+      cat.addEventListener('click', () => {
+        document.querySelectorAll('.drink-category').forEach(c => c.classList.remove('selected'));
+        cat.classList.add('selected');
+        order.drink = cat.dataset.drink;
+        order.drinkPrice = parseFloat(cat.dataset.price);
+        document.getElementById('btn-step3').disabled = false;
+      });
+    });
+
+    // Screen 4: Upsell
+    document.getElementById('upsell-chocolate').addEventListener('change', (e) => {
+      order.chocolate = e.target.checked;
+    });
+
+    // Screen 5: Order summary
+    function updateOrderSummary() {
+      const container = document.getElementById('order-summary');
+      let html = '';
+      let total = 0;
+
+      // Main
+      if (order.main) {
+        const mainName = order.main.charAt(0).toUpperCase() + order.main.slice(1);
+        html += `
+          <div class="order-item">
+            <div class="order-item-info">
+              <span class="order-item-emoji">🌭</span>
+              <div>
+                <div class="order-item-name">Hot Dough ${mainName}</div>
+              </div>
+            </div>
+            <span class="order-item-price">${order.mainPrice.toFixed(2).replace('.', ',')} €</span>
+          </div>
+        `;
+        total += order.mainPrice;
+      }
+
+      // Fries
+      if (order.fries) {
+        html += `
+          <div class="order-item">
+            <div class="order-item-info">
+              <span class="order-item-emoji">🍟</span>
+              <div>
+                <div class="order-item-name">Fries</div>
+              </div>
+            </div>
+            <span class="order-item-price">+ 7,49 €</span>
+          </div>
+        `;
+        total += 7.49;
+      }
+
+      // Toppings
+      order.toppings.forEach(t => {
+        html += `
+          <div class="order-item">
+            <div class="order-item-info">
+              <span class="order-item-emoji">•</span>
+              <div>
+                <div class="order-item-detail">${t.name}</div>
+              </div>
+            </div>
+            <span class="order-item-price">+ 1,20 €</span>
+          </div>
+        `;
+        total += 1.20;
+      });
+
+      // Drink
+      if (order.drink) {
+        const drinkNames = { softdrink: 'Coca-Cola', juice: 'Orange Juice', coffee: 'Coffee' };
+        const drinkEmojis = { softdrink: '🥤', juice: '🧃', coffee: '☕' };
+        html += `
+          <div class="order-item">
+            <div class="order-item-info">
+              <span class="order-item-emoji">${drinkEmojis[order.drink]}</span>
+              <div>
+                <div class="order-item-name">${drinkNames[order.drink]}</div>
+              </div>
+            </div>
+            <span class="order-item-price">${order.drinkPrice.toFixed(2).replace('.', ',')} €</span>
+          </div>
+        `;
+        total += order.drinkPrice;
+      }
+
+      // Chocolate
+      if (order.chocolate) {
+        html += `
+          <div class="order-item">
+            <div class="order-item-info">
+              <span class="order-item-emoji">🍫</span>
+              <div>
+                <div class="order-item-name">Chocolate Sticks</div>
+                <div class="order-item-detail" style="color: var(--red);">(Offer)</div>
+              </div>
+            </div>
+            <span class="order-item-price">6,99 €</span>
+          </div>
+        `;
+        total += 6.99;
+      }
+
+      container.innerHTML = html;
+      document.getElementById('order-total').textContent = total.toFixed(2).replace('.', ',') + ' €';
+    }
+
+    // Screen 6: Payment
+    document.querySelectorAll('.payment-method').forEach(method => {
+      method.addEventListener('click', () => {
+        document.querySelectorAll('.payment-method').forEach(m => m.classList.remove('selected'));
+        method.classList.add('selected');
+        order.payment = method.dataset.payment;
+        document.getElementById('btn-step6').disabled = false;
+      });
+    });
+
+    // Screen 7: Name
+    document.getElementById('customer-name').addEventListener('input', (e) => {
+      order.name = e.target.value.trim();
+      document.getElementById('btn-step7').disabled = order.name.length === 0;
+    });
+
+    function confirmOrder() {
+      if (order.name) {
+        document.getElementById('display-name').textContent = order.name.toUpperCase();
+        goToScreen(8);
+        
+        // Simulate order ready after 3 seconds
+        setTimeout(() => {
+          goToScreen(9);
+        }, 3000);
+      }
+    }
+  </script>
+</body>
+</html>
